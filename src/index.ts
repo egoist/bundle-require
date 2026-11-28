@@ -129,9 +129,11 @@ const defaultGetOutputFile: GetOutputFile = (filepath, format) =>
 
 export { loadTsConfig }
 
+const escapeRegExp = (str: string) => str.replace(/[.+?^${}()|[\]\\]/g, "\\$&")
+
 export const tsconfigPathsToRegExp = (paths: Record<string, any>) => {
   return Object.keys(paths || {}).map((key) => {
-    return new RegExp(`^${key.replace(/\*/, ".*")}$`)
+    return new RegExp(`^${escapeRegExp(key).replace(/\*/g, ".*")}$`)
   })
 }
 

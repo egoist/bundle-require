@@ -1,7 +1,7 @@
 import { test, assert } from "vitest"
 import fs from "fs"
 import path from "path"
-import { bundleRequire, JS_EXT_RE } from "../dist"
+import { bundleRequire, JS_EXT_RE, tsconfigPathsToRegExp } from "../dist"
 
 test("main", async () => {
   const { mod, dependencies } = await bundleRequire({
@@ -80,4 +80,19 @@ test("custom readFile", async () => {
     },
   })
   assert.equal(mod.default, "/tmp/foo.ts")
+})
+
+test("tsconfigPathsToRegExp escapes special regex characters", () => {
+  const regexps = tsconfigPathsToRegExp({
+    "+@pro/*": [".pro/src/*"],
+    "+new/*": [".new/*"],
+    "$/*": ["./*"],
+    "foo.bar/*": ["./foo/*"],
+  })
+  assert.equal(regexps[0].test("+@pro/pkg"), true)
+  assert.equal(regexps[0].test("@pro/pkg"), false)
+  assert.equal(regexps[1].test("+new/item"), true)
+  assert.equal(regexps[2].test("$/utils"), true)
+  assert.equal(regexps[3].test("foo.bar/baz"), true)
+  assert.equal(regexps[3].test("fooXbar/baz"), false)
 })
